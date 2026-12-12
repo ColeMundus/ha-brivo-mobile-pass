@@ -16,7 +16,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 
 from .api import BrivoAuthError, BrivoClient, BrivoError
-from .const import DOMAIN, SIGNAL_ACCESS_POINTS_UPDATED, STORAGE_VERSION
+from .const import DOMAIN, PENDING_STAGING, SIGNAL_ACCESS_POINTS_UPDATED, STORAGE_VERSION
 from .storage import async_save_credentials
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -106,6 +106,21 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     return True
 
 
+async def _async_remove_staging(hass: HomeAssistant, entry: ConfigEntry, key: str | None) -> None:
+    """Discard the recovery record only after its last entry is done with it."""
+    if not isinstance(key, str) or not key.startswith(f"{DOMAIN}.setup."):
+        return
+    if not key.removeprefix(f"{DOMAIN}.setup.").isalnum():
+        return
+    if any(
+        other.entry_id != entry.entry_id and other.data.get("staging_key") == key
+        for other in hass.config_entries.async_entries(DOMAIN)
+    ):
+        return
+    hass.data.get(PENDING_STAGING, {}).pop(key, None)
+    await Store(hass, STORAGE_VERSION, key, private=True).async_remove()
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Load durable tokens and buttons without polling or an external service."""
     store = Store(
@@ -166,8 +181,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         data.pop("tokens", None)
         staging_key = data.pop("staging_key", None)
         hass.config_entries.async_update_entry(entry, data=data)
-        if staging_key:
-            await Store(hass, STORAGE_VERSION, staging_key, private=True).async_remove()
+        await _async_remove_staging(hass, entry, staging_key)
     await hass.config_entries.async_forward_entry_setups(entry, [Platform.BUTTON])
     return True
 
@@ -195,3 +209,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await Store(
         hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}.tokens", private=True
     ).async_remove()
+    await _async_remove_staging(hass, entry, entry.data.get("staging_key"))

@@ -15,10 +15,8 @@ from homeassistant.helpers.storage import Store
 
 from .api import BrivoAuthError, BrivoClient, BrivoError
 from .app_credentials import DEFAULT_APPLICATION
-from .const import DOMAIN, NAME, STORAGE_VERSION
+from .const import DOMAIN, NAME, PENDING_STAGING, STORAGE_VERSION
 from .storage import async_save_credentials
-
-_PENDING_STAGING = f"{DOMAIN}_pending_staging"
 
 
 def secret() -> TextSelector:
@@ -93,7 +91,7 @@ class BrivoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             store = Store(self.hass, STORAGE_VERSION, key, private=True, atomic_writes=True)
             # A failed post-rotation write must survive retries/cancelled flows
             # within this HA process; the original grant may already be spent.
-            pending = self.hass.data.setdefault(_PENDING_STAGING, {})
+            pending = self.hass.data.setdefault(PENDING_STAGING, {})
             staged = pending.get(key)
             if staged is None:
                 staged = await store.async_load()
