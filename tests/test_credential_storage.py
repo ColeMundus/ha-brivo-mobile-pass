@@ -557,3 +557,36 @@ async def test_verified_save_uses_private_atomic_file_and_executor_read(hass):
         await hass.async_add_executor_job(lambda: Path(store.path).stat().st_mode & 0o777) == 0o600
     )
     assert (await disk_data(hass, store))["tokens"] == client.tokens
+
+
+async def test_remove_during_setup_retry_clears_only_owned_records(hass):
+    key = f"{DOMAIN}.setup.{'a' * 64}"
+    other = f"{DOMAIN}.setup.{'b' * 64}"
+    pending = hass.data.setdefault(f"{DOMAIN}_pending_staging", {})
+    for name in (key, other):
+        pending[name] = {"tokens": DATA["tokens"]}
+        await Store(hass, 1, name, private=True).async_save(pending[name])
+
+    entry = MockConfigEntry(domain=DOMAIN, data={**DATA, "staging_key": key}, unique_id="retry")
+    entry.add_to_hass(hass)
+    with patch.object(BrivoClient, "check_connection", side_effect=BrivoError("offline")):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    final = f"{DOMAIN}.{entry.entry_id}.tokens"
+    assert await Store(hass, 1, final).async_load()
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    for name in (key, final):
+        assert await Store(hass, 1, name).async_load() is None
+    assert key not in pending
+    assert await Store(hass, 1, other).async_load() == pending[other]
+
+
+async def test_removal_preserves_staging_referenced_by_another_entry(hass):
+    key = f"{DOMAIN}.setup.{'c' * 64}"
+    store = Store(hass, 1, key, private=True)
+    await store.async_save({"tokens": DATA["tokens"]})
+    for uid in ("first", "second"):
+        entry = MockConfigEntry(domain=DOMAIN, data={**DATA, "staging_key": key}, unique_id=uid)
+        entry.add_to_hass(hass)
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    assert (await disk_data(hass, store))["tokens"] == DATA["tokens"]
