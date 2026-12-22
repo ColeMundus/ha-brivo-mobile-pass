@@ -3,7 +3,7 @@
 # Brivo Mobile Pass for Home Assistant
 
 [![CI: workflow](docs/badges/ci.svg)](https://github.com/ColeMundus/ha-brivo-mobile-pass/actions/workflows/validate.yml)
-[![HA tested: 2026.10.0 | 2026.11.0](docs/badges/compatibility.svg)](https://github.com/ColeMundus/ha-brivo-mobile-pass/actions/workflows/validate.yml)
+[![HA tested: 2026.10.0 | 2026.12.3](docs/badges/compatibility.svg)](https://github.com/ColeMundus/ha-brivo-mobile-pass/actions/workflows/validate.yml)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 [![Distribution: HACS catalog](docs/badges/distribution.svg)](#hacs)
 

@@ -92,9 +92,9 @@ jobs:
             harness-version: "0.13.371"
           - lane: latest
             group: ci-latest
-            core: "2026.11.0"
+            core: "2026.12.3"
             harness: pytest-homeassistant
-            harness-version: "2026.11.0"
+            harness-version: "2026.12.3"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0

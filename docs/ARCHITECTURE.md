@@ -94,7 +94,7 @@ uv run pytest
 ```
 
 The default `dev` group pins Core **2026.10.0** and its matching legacy custom
-component harness. The `ci-latest` group pins Core **2026.11.0** and the official
+component harness. The `ci-latest` group pins Core **2026.12.3** and the official
 `pytest-homeassistant` harness. The groups conflict intentionally; do not override
 one harness's Core dependency with another version. Reproduce both locked lanes
 in separate environments:
