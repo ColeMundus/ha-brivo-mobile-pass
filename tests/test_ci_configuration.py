@@ -30,9 +30,9 @@ def test_ci_covers_exact_minimum_and_latest_core_with_matching_harnesses():
         {
             "lane": "latest",
             "group": "ci-latest",
-            "core": "2026.11.0",
+            "core": "2026.12.3",
             "harness": "pytest-homeassistant",
-            "harness-version": "2026.11.0",
+            "harness-version": "2026.12.3",
         },
     ]
     commands = "\n".join(step.get("run", "") for step in compatibility["steps"])
@@ -104,7 +104,7 @@ def test_pytest_config_supports_official_harness_and_keeps_legacy_helpers():
             {"pytest-homeassistant-custom-component": "0.13.372"},
             "Expected pytest-homeassistant-custom-component==0.13.371",
         ),
-        ({"pytest-homeassistant": "2026.11.0"}, "Conflicting harness installed"),
+        ({"pytest-homeassistant": "2026.12.3"}, "Conflicting harness installed"),
         ({}, None),
     ],
 )
