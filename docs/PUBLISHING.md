@@ -6,13 +6,13 @@ The integration is included in the default HACS catalog. No custom-repository re
 2. Run `uv run ruff check .`, `uv run ruff format --check .`, and `uv run pytest`. Verify every Home Assistant compatibility lane and Actionlint in CI, not only the default local test environment.
 3. Review the diff for personal authorization data. Only the explicitly bundled shared app identity belongs in source control; never publish tokens, invitations, pass credentials, APKs, or Home Assistant storage files.
 4. Push and wait for the tests, Hassfest, and HACS validation jobs to pass.
-5. Publish a GitHub release at the verified commit with the matching version. HACS installs the integration directory from the repository; no separate helper or APK assets are required.
+5. Publish a GitHub release at the verified commit with the matching version. Run `python3 scripts/build_hacs.py` from that checkout and attach `dist/hacs.zip` when creating the release. The release workflow adds it if missing. HACS extracts this ZIP directly into the integration directory.
 6. Verify the release tag and an installation/update through HACS before claiming live installation has been tested. Follow the [safe live-check procedure](TESTING.md); a physical unlock is a separate, explicitly authorized check.
 
 Example:
 
 ```sh
-gh release create v0.3.0 --target <verified-commit> --title '0.3.0' --notes-file release-notes.md
+gh release create v0.3.0 dist/hacs.zip --target <verified-commit> --title '0.3.0' --notes-file release-notes.md
 ```
 
 Do not replace saved app credentials in existing config entries when updating the bundled profile. Refresh tokens remain bound to the client that issued them.

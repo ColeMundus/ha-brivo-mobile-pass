@@ -130,6 +130,7 @@ jobs:
           uv run --no-sync ruff format --check . || status=1
           exit "$status"
       - run: uv run --no-sync pytest
+      - run: python3 scripts/build_hacs.py
   actionlint:
     if: ${{ !cancelled() && needs.scope.outputs.docs_only != 'true' }}
     needs: scope
